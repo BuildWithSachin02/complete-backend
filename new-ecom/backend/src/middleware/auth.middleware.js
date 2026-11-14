@@ -33,7 +33,7 @@ async function authMiddlerware(req, res, next) {
         }
         //2.Bearer token se actual token niklo
         const token = authHeader.split(' ')[1]//yeh kyy kregaa jab hme req mese ahme (token:!@#$%^&) esa milta h oth iske bich mese space todne ke liye mene split use kiya h 
-        if (!authHeader.startWith('Bearer') || !token) {
+        if (!authHeader.startsWith('Bearer ') || !token) {
             return res.status(401).json({
                 status: false,
                 message: 'token is required'

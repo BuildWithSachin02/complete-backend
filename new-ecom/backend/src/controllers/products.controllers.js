@@ -1,18 +1,50 @@
 const productModel = require('../model/products.model.js')
-
+const imgKit = require('../config/imagekit.js')
 
 //PRODUCT - ADD - REQUEST
 async function addProduct(req, res) {
     try {
-        const data = req.body
-        const result = await productModel.create(data)
+        //step.1- check the img
+        if (!req.file) {
+            return res.status(500).json({
+                status: false,
+                message: 'Please upload the product image!'
+            })
+        }
+        //step.2- upload the img to imgkit
+        const imgResult = await imgKit(req.file.buffer, req.file.originalname)
+        //step.3- get url
+        const imageUrl = imgResult.url
+
+        // Step 4: Product data
+        const {
+            name,
+            price,
+            details,
+            brand,
+            stock,
+            category,
+            discount
+        } = req.body;
+
+        // Step 5: Save product in MongoDB
+        const result = await productModel.create({
+            name,
+            price,
+            details,
+            brand,
+            image: imageUrl,
+            stock,
+            category,
+            discount
+        });
         res.status(201).json({
             status: true,
             message: 'Product is created successfully!',
             result
         })
     } catch (err) {
-        res.status(401).json({
+        res.status(500).json({
             status: false,
             message: 'cant create the products',
             err: err.message
@@ -23,15 +55,15 @@ async function addProduct(req, res) {
 //PRODUCT - GET - REQUEST
 async function getProduct(req, res) {
     try {
-        const data = req.body
-        const result = productModel.find(data)
+        // const data = req.body
+        const result = await productModel.find()
         res.status(200).json({
             status: true,
             message: 'Product fetched successfully!',
             result
         })
     } catch (err) {
-        res.status(401).json({
+        res.status(500).json({
             status: false,
             message: 'cant fetched the Products',
             err: err.message
@@ -50,7 +82,7 @@ async function deleteProduct(req, res) {
             result
         })
     } catch (err) {
-        res.status(401).json({
+        res.status(500).json({
             status: false,
             message: 'cant delete this product',
             err: err.message
@@ -71,7 +103,7 @@ async function updateProduct(req, res) {
         })
         //agr product nhi mila toh pehle error dedo 
         if (!result) {
-            return res.status(401).json({
+            return res.status(500).json({
                 status: false,
                 message: 'Product not found!',
 

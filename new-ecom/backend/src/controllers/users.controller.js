@@ -8,13 +8,23 @@ const jwt = require('jsonwebtoken')
 async function userSignUp(req, res) {
     try {
         const { email, name, password, address, phone } = req.body
+
         const hashPassword = await bcrypt.hash(password, 15)
-        const result = await userModel.create({ name, email, password: hashPassword, address, phone })
+
+        const result = await userModel.create({
+            name,
+            email,
+            password: hashPassword,
+            address,
+            phone
+        })
+
         res.status(201).json({
             status: true,
-            message: 'user is singup successfully!',
+            message: 'user is signup successfully!',
             result
         })
+
     } catch (err) {
         res.status(401).json({
             status: false,
@@ -31,9 +41,9 @@ async function userSingIn(req, res) {
         const { email, password } = req.body
         const user = await userModel.findOne({ email })
         if (!user) {
-            return res.status(401).josn({
+            return res.status(401).json({
                 status: false,
-                message: 'User not found!'
+                message: 'user or email not found!'
             })
         }
         const isMatched = await bcrypt.compare(password, user.password)
@@ -51,7 +61,7 @@ async function userSingIn(req, res) {
             },
             process.env.SCRETE_CODE,
             {
-                expiresIn: '1m'
+                expiresIn: '10m'
             }
         )
         res.status(200).json({
@@ -69,3 +79,4 @@ async function userSingIn(req, res) {
 }
 
 module.exports = { userSignUp, userSingIn }
+
